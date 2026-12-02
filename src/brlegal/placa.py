@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 import re
 from typing import Optional
-from math import isfinite
 
 from .catalogo_codigos import CatalogoCodigos
 from .enums import *
@@ -15,51 +14,32 @@ from .erros import ErroPlaca
 @dataclass
 class Placa:
 
-    # --------------------------------------------------------
     # Identificação
-    # --------------------------------------------------------
-
     br: str
     snv: str
     tipo_placa: TipoPlaca
     codigo_placa: str
 
-    # --------------------------------------------------------
     # Localização
-    # --------------------------------------------------------
-
     velocidade: Optional[int]
     lado: Lado
     posicao: Posicao
-
     km: float
     latitude: float
     longitude: float
-    x: float
-    y: float
-
     detalhamento_pagina: Optional[int]
 
-    # --------------------------------------------------------
     # Suporte
-    # --------------------------------------------------------
-
     tipo_suporte: TipoSuporte
     quantidade_suporte: Optional[int]
     tipo_secao_suporte: TipoSecaoSuporte
     secao_suporte_mm: Optional[str]
-
-    # --------------------------------------------------------
+    
     # Substrato
-    # --------------------------------------------------------
-
     tipo_substrato: str
     si_sinal_impresso: SimNao
 
-    # --------------------------------------------------------
     # Película
-    # --------------------------------------------------------
-
     tipo_pelicula_fundo: str
     cor_pelicula_fundo: str
     retrorrefletancia_fundo: Optional[float]
@@ -68,26 +48,16 @@ class Placa:
     cor_pelicula_orla: str
     retrorrefletancia_legenda_orla: Optional[float]
 
-    # --------------------------------------------------------
     # Dimensões
-    # --------------------------------------------------------
-
     largura: float
     altura: Optional[float]
     area: float
-
-    # --------------------------------------------------------
+    
     # Solução
-    # --------------------------------------------------------
-
     solucao: Solucao
     motivo: Optional[Motivo]
-
     
-    # --------------------------------------------------------
     # Validação
-    # --------------------------------------------------------
-
     def __post_init__(self):
         self._validar_identificacao()
         self._validar_codigo()
@@ -98,10 +68,6 @@ class Placa:
         self._validar_pelicula()
         self._validar_dimensoes()
         self._validar_solucao()
-
-    # ========================================================
-    # IDENTIFICAÇÃO
-    # ========================================================
 
     def _validar_identificacao(self):
         if not re.fullmatch(r"BR-\d{3}", self.br):
@@ -118,20 +84,12 @@ class Placa:
                 "Código da placa não pode ser vazio."
             )
 
-    # ========================================================
-    # CÓDIGO
-    # ========================================================
-
     def _validar_codigo(self):
         CatalogoCodigos.validar(
             codigo=self.codigo_placa,
             tipo_placa=self.tipo_placa,
             km=self.km,
         )
-
-    # ========================================================
-    # VELOCIDADE
-    # ========================================================
 
     def _validar_velocidade(self):
         eh_r19 = self.codigo_placa == "R-19"
@@ -160,55 +118,30 @@ class Placa:
                     "Velocidade só pode ser preenchida para R-19."
                 )
 
-    # ========================================================
-    # LOCALIZAÇÃO
-    # ========================================================
-
-    
     def _validar_localizacao(self):
-
-        # Quilometragem
-        if not isfinite(self.km) or self.km < 0:
+        if self.km < 0:
             raise ErroPlaca(
-                "KM deve ser um número válido e não negativo."
+                "KM não pode ser negativo."
             )
-
-        # Latitude
-        if not isfinite(self.latitude):
-            raise ErroPlaca("Latitude deve ser um número válido.")
 
         if not -90 <= self.latitude <= 90:
             raise ErroPlaca(
                 f"Latitude inválida: {self.latitude}"
             )
 
-        # Longitude
-        if not isfinite(self.longitude):
-            raise ErroPlaca("Longitude deve ser um número válido.")
-
         if not -180 <= self.longitude <= 180:
             raise ErroPlaca(
                 f"Longitude inválida: {self.longitude}"
             )
 
-        # Coordenadas UTM
-        if not isfinite(self.x):
-            raise ErroPlaca("Coordenada X UTM inválida.")
-
-        if not isfinite(self.y):
-            raise ErroPlaca("Coordenada Y UTM inválida.")
-
-        # Detalhamento
         if self.detalhamento_pagina is not None:
-            if not isinstance(self.detalhamento_pagina, int):
+            if not isinstance(
+                self.detalhamento_pagina,
+                int
+            ):
                 raise ErroPlaca(
                     "Página deve ser um número inteiro."
                 )
-
-
-    # ========================================================
-    # SUPORTE
-    # ========================================================
 
     def _validar_suporte(self):
         if self.posicao == Posicao.AEREA:
@@ -268,10 +201,6 @@ class Placa:
                 "Placas com solução 'Implantar' não podem utilizar seção circular."
             )
 
-    # ========================================================
-    # SUBSTRATO
-    # ========================================================
-
     def _validar_substrato(self):
         if self.solucao == Solucao.IMPLANTAR:
             if self.tipo_substrato not in {
@@ -282,20 +211,12 @@ class Placa:
                     "Para 'Implantar', o substrato deve ser Aço ou ACM."
                 )
 
-    # ========================================================
-    # PELÍCULA
-    # ========================================================
-
     def _validar_pelicula(self):
         if self.solucao == Solucao.IMPLANTAR:
             if self.si_sinal_impresso != SimNao.SIM:
                 raise ErroPlaca(
                     "Para 'Implantar', SI deve ser SIM."
                 )
-
-    # ========================================================
-    # DIMENSÕES
-    # ========================================================
 
     def _validar_dimensoes(self):
         if self.largura <= 0:
@@ -332,10 +253,6 @@ class Placa:
                 "Área deve ser maior que zero."
             )
 
-    # ========================================================
-    # SOLUÇÃO
-    # ========================================================
-
     def _validar_solucao(self):
 
         if self.solucao in {
@@ -354,10 +271,20 @@ class Placa:
                 raise ErroPlaca(
                     f"A solução '{self.solucao.value}' não deve possuir motivo."
                 )
-
     
     def __str__(self) -> str:
         valores = ", ".join(
             f"{nome}={valor!r}" for nome, valor in vars(self).items()
         )
         return f"Placa({valores})"
+
+    def obter_nome_bloco(self) -> str:
+        nome_bloco = f"{self.codigo_placa}"
+
+        if self.codigo_placa == "R-19":
+            nome_bloco += f"({self.velocidade})"
+
+        if self.solucao == Solucao.REMOVER:
+            nome_bloco += "#R"
+
+        return nome_bloco

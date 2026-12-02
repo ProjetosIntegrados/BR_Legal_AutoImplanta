@@ -1,6 +1,5 @@
 from pathlib import Path
 from typing import Any, Optional
-from .coordenadas import ConversorCoordenadas
 
 from openpyxl import load_workbook
 
@@ -16,6 +15,10 @@ class LeitorCadastroVertical:
 
     def __init__(self, caminho: str):
         self.caminho = Path(caminho)
+        if not self.caminho.is_file():
+            raise FileNotFoundError(
+                f"Arquivo de cadastro não encontrado: {self.caminho}"
+            )
 
     def ler(self) -> list[Placa]:
         """Retorna as placas cadastradas na planilha ativa do workbook."""
@@ -94,24 +97,11 @@ class LeitorCadastroVertical:
             tipo_secao_suporte = TipoSecaoSuporte.NAO_APLICAVEL
             secao_suporte_mm = None
 
-       
         km = float(valor("Km"))
         codigo_placa = str(valor("Código da Placa"))
-
-        # Para placas do tipo MQ, o código é reconstruído
-        # com base na quilometragem da instalação.
+        # Para placas do tipo MQ, o código é reconstruído com base na kilometragem da instalação.
         if codigo_placa.startswith("MQ-"):
             codigo_placa = f"MQ-{round(km)}"
-
-        # Leitura das coordenadas geográficas
-        latitude = float(valor("Latitude"))
-        longitude = float(valor("Longitude"))
-
-        # Conversão para SIRGAS 2000 / UTM 22S
-        x, y = ConversorCoordenadas.converter(
-            latitude=latitude,
-            longitude=longitude,
-        )
 
         return Placa(
             br=str(valor("BR")),
@@ -122,10 +112,8 @@ class LeitorCadastroVertical:
             lado=lado,
             posicao=posicao,
             km=km,
-            latitude=latitude,
-            longitude=longitude,
-            x=x,
-            y=y,
+            latitude=float(valor("Latitude")),
+            longitude=float(valor("Longitude")),
             detalhamento_pagina=self._inteiro_ou_none(valor("Detalhamento (página)")),
             tipo_suporte=TipoSuporte(valor("Tipo de Suporte")),
             quantidade_suporte=quantidade_suporte,
