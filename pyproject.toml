@@ -1,23 +1,22 @@
-[tool.poetry]
-name = "nome_do_projeto"
+[project]
+name = "brlegal"
 version = "0.1.0"
 description = ""
-authors = ["Nome do Autor <email@example.com>"]
-license = "MIT"
+authors = [
+    {name = "ghubertsilva",email = "gabrihubertsilva@gmail.com"}
+]
 readme = "README.md"
-packages = [{ include = "nome_do_projeto", from = "src" }]
+requires-python = ">=3.13"
+dependencies = [
+    "openpyxl (>=3.1.5,<4.0.0)",
+    "ezdxf (>=1.4.4,<2.0.0)",
+    "dwgtodxf (>=0.1.0,<0.2.0)",
+    "pyproj (>=3.6)"
+]
 
-[tool.poetry.dependencies]
-python = ">=3.11,<3.14"
-
-[tool.poetry.group.dev.dependencies]
-pytest = ">=8,<9"
-ipykernel = ">=6,<7"
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
+[tool.poetry]
+packages = [{include = "brlegal", from = "src"}]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
-

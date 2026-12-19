@@ -11,7 +11,6 @@ from brlegal.utilitarios import (
     vetor_unitario,
 )
 
-import dwgtodxf
 import ezdxf
 
 DESLOCAMENTO_PLACA_METROS = 50.0
@@ -19,9 +18,9 @@ DESLOCAMENTO_PLACA_METROS = 50.0
 
 def main() -> None:
     caminho_raiz = Path(__file__).resolve().parents[1]
-    eixo = Eixo(caminho_raiz / "Bases" / "BASE_Eixo2.dwg")
+    eixo = Eixo(caminho_raiz / "Bases" / "BASE_Eixo.dwg")
 
-    leitor = LeitorCadastroVertical(caminho_raiz / "Planilhas" / "21_Necessidades de Sinalização Vertical2.xlsm")
+    leitor = LeitorCadastroVertical(caminho_raiz / "Planilhas" / "21_Necessidades de Sinalização Vertical.xlsm")
     placas = leitor.ler()
 
     doc = ezdxf.readfile(eixo.caminho_dxf)
@@ -58,7 +57,7 @@ def main() -> None:
             )
             continue
 
-        caminho_bloco = (caminho_raiz / "Blocos2" / f"{placa.obter_nome_bloco()}.dwg")
+        caminho_bloco = (caminho_raiz / "Blocos" / f"{placa.obter_nome_bloco()}.dwg")
         try:
             # Evita recriar o bloco do suporte se ele já foi criado anteriormente
             if quantidade_suporte not in blocos_suporte:
@@ -97,7 +96,7 @@ def main() -> None:
 
 
         
-    caminho_output = caminho_raiz / "Bases" / "estrada_com_tracado.dxf" 
+    caminho_output = caminho_raiz / "Resultado" / "Estrada_com_tracado.dxf" 
     doc.saveas(caminho_output)
 
     # for placa in placas:
@@ -109,5 +108,3 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-
-# E-2.dxf

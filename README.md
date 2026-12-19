@@ -23,11 +23,15 @@ pyproj>=3.6
 
 ## Uso
 
-Explique como utilizar o projeto e apresente exemplos mínimos de uso.
+A partir dos arquivo gerados pelo programa Civil3D:
+Insira os arquivos BASE_Eixo.dwg, Suporte.dwg, Suporte2.dwg na pasta Bases.
+Insira o arquivo 21_Necessidades de Sinalização Vertical.xlsm na pasta Planilhas.
+Insira os blocos na pasta Blocos.
 
-```python
-# Exemplo de uso
-```
+Execute main.py.
+
+O resultado estará na pasta Resultado
+
 
 ## Exemplos
 
@@ -48,13 +52,39 @@ poetry run pytest
 ```text
 .
 ├── src/
-│   └── nome_do_projeto/
+│   ├── brlegal/
+│   │   ├── __init__.py
+│   │   ├── bloco.py
+│   │   ├── bounding_box.py
+│   │   ├── catalogo_codigos.py
+│   │   ├── eixo.py
+│   │   ├── enums.py
+│   │   ├── erros.py
+│   │   ├── leitor_cadastro.py
+│   │   ├── main.py
+│   │   ├── placa.py
+│   │   └── utilitarios.py
+│   ├── Bases/
+│   ├── Blocos/
+│   ├── Planilhas/
+│   └── Resultado/
 ├── tests/
+│   ├──teste_eixo.py
+│   ├──teste_leitura.py
+│   ├──teste_projecao.py
+│   └── .gitkeep
 ├── exemplos/
+│   └── .gitkeep
 ├── docs/
+│   └── .gitkeep
+├── output/
+│   └── relatorio_projecao.csv
+├── INSTRUCOES_TEMPLATE.md
 ├── README.md
 ├── LICENSE
-└── pyproject.toml
+├── pyproject.toml
+├── poetry.lock
+└── .gitignore
 ```
 
 ## Desenvolvimento
